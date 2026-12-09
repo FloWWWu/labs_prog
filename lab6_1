@@ -1,83 +1,78 @@
+    #include <stdio.h>
+    #include <locale.h>
 
-#include <stdio.h>
-#include <locale.h>
+    const int N = 100;
+    const int M = 4;
 
-const int MAX = 10000;
-
-// Подпрограмма отбора кандидатов
-void Otbor(int n, int ocenki[][4], int predmet, const char name[])
-{
-    int count = 0;
-
-    printf("\nКандидаты на олимпиаду по предмету %s:\n", name);
-
-    for (int i = 0; i < n; i++)
+    void otbor(int subjects[][M], int n)
     {
-        if (ocenki[i][predmet] == 5)
+        int i, j;
+        int count;
+
+        char subject[M][20] = {
+            "Mathematics",
+            "Physics",
+            "Chemistry",
+            "IT"
+        };
+
+        for (j = 0; j < M; j++)
         {
-            printf("Участник №%d\n", i + 1);
-            count++;
+            count = 0;
+
+            printf("\nКандидаты для олимпиады по %s :\n", subject[j]);
+
+            for (i = 0; i < n; i++)
+            {
+                if (subjects[i][j] == 5)
+                {
+                    printf("Студент №. %d\n", i + 1);
+                    count++;
+                }
+            }
+
+            if (count == 0)
+                printf("Нет кандидатов.\n");
         }
     }
 
-    if (count == 0)
-        printf("Кандидатов нет.\n");
-}
-
-int main()
-{
-    setlocale(LC_ALL, "Russian");
-
-    int n;
-    int ocenki[MAX][4];
-
-    // Ввод количества участников
-    printf("Введите количество участников: ");
-    scanf("%d", &n);
-
-    if (n < 1 || n > MAX)
+    int main()
     {
-        printf("дебил! Количество должно быть > 1\n");
-        return 1;
+        setlocale(LC_ALL, "");
+
+        int subjects[N][M];
+        int n, i, j;
+
+        char subject[M][20] = {
+            "Mathematics",
+            "Physics",
+            "Chemistry",
+            "IT"
+        };
+        printf("Введите кол-во студентов: ");
+        scanf("%d", &n);
+        while (n <= 0 || n > N)
+        {
+            printf("Пидорас введи норм число  ");
+            scanf("%d", &n);
+        }
+
+        for (i = 0; i < n; i++)
+        {
+            printf("\nСтудент №. %d\n", i + 1);
+
+            for (j = 0; j < M; j++)
+            {
+                printf("%s (2-5): ", subject[j]);
+                scanf("%d", &subjects[i][j]);
+
+                while (subjects[i][j] < 2 || subjects[i][j] > 5)
+                {
+                    printf("Еблан введи от 2 до 5: ");
+                    scanf("%d", &subjects[i][j]);
+                }
+            }
+        }
+        otbor(subjects, n);
+        return 0;
     }
-
-    // Ввод оценок участников
-    for (int i = 0; i < n; i++)
-    {
-        printf("\nВведите оценки участника №%d:\n", i + 1);
-
-        printf("Математика: ");
-        scanf("%d", &ocenki[i][0]);
-
-        printf("Физика: ");
-        scanf("%d", &ocenki[i][1]);
-
-        printf("Химия: ");
-        scanf("%d", &ocenki[i][2]);
-
-        printf("Информатика: ");
-        scanf("%d", &ocenki[i][3]);
-    }
-
-    // Вывод всех оценок
-    printf("\nТаблица оценок:\n");
-    printf("№\tМатематика\tФизика\tХимия\tИнформатика\n");
-
-    for (int i = 0; i < n; i++)
-    {
-        printf("%d\t%d\t\t%d\t%d\t%d\n",
-            i + 1,
-            ocenki[i][0],
-            ocenki[i][1],
-            ocenki[i][2],
-            ocenki[i][3]);
-    }
-
-    // Отбор кандидатов по предметам
-    Otbor(n, ocenki, 0, "математике");
-    Otbor(n, ocenki, 1, "физике");
-    Otbor(n, ocenki, 2, "химии");
-    Otbor(n, ocenki, 3, "информатике");
-
-    return 0;
-}
