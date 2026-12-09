@@ -1,0 +1,94 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <locale.h>
+
+const int N = 100;
+const int M = 100;
+
+int main()
+{
+    setlocale(LC_ALL, "");
+    srand(time(NULL));
+
+    int a[N][M];
+    int n, m;
+    int i, j;
+    int max, min;
+    int ogr;
+    printf("Макс число: ");
+    scanf("%d", &ogr);
+    while (ogr <= 0)
+    {
+        printf("Ебень введи норм число: ");
+        scanf("%d", &ogr);
+    }
+    // Ввод размеров массива
+    printf("Кол-во строк: ");
+    scanf("%d", &n);
+
+    while (n <= 0 || n > N)
+    {
+        printf("Ебень введи норм число: ");
+        scanf("%d", &n);
+    }
+
+    printf("кол-во колонок: ");
+    scanf("%d", &m);
+
+    while (m <= 0 || m > M)
+    {
+        printf("Ебло сука выше читай: ");
+        scanf("%d", &m);
+    }
+
+    // Заполнение массива случайными числами
+    for (i = 0; i < n; i++)
+    {
+        for (j = 0; j < m; j++)
+        {
+            a[i][j] = rand() % ogr;
+        }
+    }
+
+    // Вывод массива
+    printf("\nИсходный массив:\n");
+
+    for (i = 0; i < n; i++)
+    {
+        for (j = 0; j < m; j++)
+        {
+            printf("%4d", a[i][j]);
+        }
+        printf("\n");
+    }
+
+    // Поиск максимального элемента каждого столбца
+    min = 0;
+
+    for (j = 0; j < m; j++)
+    {
+        max = a[0][j];
+
+        for (i = 1; i < n; i++)
+        {
+            if (a[i][j] > max)
+            {
+                max = a[i][j];
+            }
+        }
+
+        printf("\nмаксимум в колонке %d: %d", j + 1, max);
+
+        // Поиск минимального среди максимумов
+        if (j == 0 || max < min)
+        {
+            min = max;
+        }
+    }
+
+    printf("\n\nМинимальное среди максимальных: %d\n", min);
+
+    return 0;
+}
