@@ -1,0 +1,255 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <stdbool.h>
+#include <locale.h>
+
+const int maxStudents = 30;
+const int maxLen = 50;
+const int maxExams = 5;
+
+const char *subjects[maxExams] = {
+    "Математика", "Физика", "Информатика",
+    "История", "Английский"
+};
+
+struct Date {
+    int year;
+    short month;
+    short day;
+};
+
+struct Student {
+    char surname[maxLen];
+    char name[maxLen];
+    Date birth;
+    int grades[maxExams];
+    int exams;
+};
+
+bool isLeapYear(int year) {
+    if (year % 400 == 0)
+        return true;
+
+    if (year % 100 == 0)
+        return false;
+
+    if (year % 4 == 0)
+        return true;
+
+    return false;
+}
+
+
+int daysInMonth(int month, int year) {
+    if (month == 2) {
+        return isLeapYear(year) ? 29 : 28;
+    }
+
+    if (month == 4 || month == 6 ||
+        month == 9 || month == 11) {
+        return 30;
+    }
+
+    return 31;
+}
+
+
+double studentAvg(const Student &s) {
+    int sum = 0;
+
+    for (int j = 0; j < s.exams; j++) {
+        sum += s.grades[j];
+    }
+
+    return (double)sum / s.exams;
+}
+
+
+double groupAvg(const Student group[], int n) {
+    double sum = 0;
+    int count = 0;
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < group[i].exams; j++) {
+            sum += group[i].grades[j];
+            count++;
+        }
+    }
+
+    return sum / count;
+}
+
+
+void printHeader() {
+    printf("%15s%15s%15s  %s\n",
+           "Surname", "Name", "Birthday", "Ball");
+}
+
+// Вывод информации о студенте
+void printStudent(const Student &s) {
+    char date[16];
+
+    snprintf(date, sizeof(date), "%02d/%02d/%04d",
+             s.birth.day, s.birth.month, s.birth.year);
+
+    printf("%15s%15s%15s  ",
+           s.surname, s.name, date);
+
+    for (int j = 0; j < s.exams; j++) {
+        printf("%d ", s.grades[j]);
+    }
+
+    printf("\n");
+}
+
+
+void printExcellent(const Student group[], int n) {
+    bool found = false;
+
+
+    printf("ЗАДАНИЕ №1. STUDENTS WITH EXCELLENT GRADES\n");
+
+    printHeader();
+
+    for (int i = 0; i < n; i++) {
+        bool excellent = true;
+
+        for (int j = 0; j < group[i].exams; j++) {
+            if (group[i].grades[j] != 5) {
+                excellent = false;
+                break;
+            }
+        }
+
+        if (excellent) {
+            printStudent(group[i]);
+            found = true;
+        }
+    }
+
+    if (!found) {
+        printf("No such students.\n");
+    }
+}
+
+
+void printAboveAvg(const Student group[], int n) {
+    double avg = groupAvg(group, n);
+    bool found = false;
+
+
+    printf("ЗАДАНИЕ №13. STUDENTS ABOVE GROUP AVERAGE\n");
+    printf("Group average: %.2f\n", avg);
+
+    printHeader();
+
+    for (int i = 0; i < n; i++) {
+        double average = studentAvg(group[i]);
+
+        if (average > avg) {
+            printStudent(group[i]);
+
+            printf("Average score: %.2f\n", average);
+
+            found = true;
+        }
+    }
+
+    if (!found) {
+        printf("No such students.\n");
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "");
+
+    srand((unsigned)time(NULL));
+
+    Student group[maxStudents];
+    int n = 3;
+
+    for (int i = 0; i < n; i++) {
+        printf("\nСтудент №%d\n", i + 1);
+
+        printf("Фамилия: ");
+        scanf("%49s", group[i].surname);
+
+        printf("Имя: ");
+        scanf("%49s", group[i].name);
+
+        printf("Год рождения (1950-2010): ");
+        scanf("%d", &group[i].birth.year);
+
+        while (group[i].birth.year < 1950 ||
+               group[i].birth.year > 2010) {
+            printf("Ошибка! Введите год от 1950 до 2010: ");
+            scanf("%d", &group[i].birth.year);
+        }
+
+        printf("Месяц рождения (1-12): ");
+        scanf("%hd", &group[i].birth.month);
+
+        while (group[i].birth.month < 1 ||
+               group[i].birth.month > 12) {
+            printf("долбаеб Введите месяц от 1 до 12: ");
+            scanf("%hd", &group[i].birth.month);
+        }
+
+        int maxDay = daysInMonth(
+            group[i].birth.month,
+            group[i].birth.year
+        );
+
+        printf("Число рождения (1-%d): ", maxDay);
+        scanf("%hd", &group[i].birth.day);
+
+        while (group[i].birth.day < 1 ||
+               group[i].birth.day > maxDay) {
+            printf("долбаеб! Введите число от 1 до %d: ", maxDay);
+            scanf("%hd", &group[i].birth.day);
+        }
+
+        // Ввод количества экзаменов
+        printf("Количество экзаменов (3-5): ");
+        scanf("%d", &group[i].exams);
+
+        while (group[i].exams < 3 ||
+               group[i].exams > 5) {
+            printf("долбаеб! Введите от 3 до 5: ");
+            scanf("%d", &group[i].exams);
+        }
+
+        // Ввод оценок
+        for (int j = 0; j < group[i].exams; j++) {
+            printf("%s: ", subjects[j]);
+
+            scanf("%d", &group[i].grades[j]);
+
+            while (group[i].grades[j] < 2 ||
+                   group[i].grades[j] > 5) {
+                printf("Введите оценку от 2 до 5: ");
+                scanf("%d", &group[i].grades[j]);
+            }
+        }
+    }
+
+
+
+
+    printf("СПИСОК ВСЕХ СТУДЕНТОВ\n");
+
+    printHeader();
+
+    for (int i = 0; i < n; i++) {
+        printStudent(group[i]);
+    }
+
+
+    printExcellent(group, n);
+
+    printAboveAvg(group, n);
+
+    return 0;
+}
